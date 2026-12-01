@@ -1,0 +1,40 @@
+{
+    "status": "success",
+    "data_source": "Metro Interstate Traffic Volume dataset",
+    "data_location": "Minneapolis, USA",
+    "model": "SARIMA",
+    "order": [
+        1,
+        0,
+        1
+    ],
+    "seasonal_order": [
+        1,
+        0,
+        1,
+        24
+    ],
+    "seasonal_period_hours": 24,
+    "training_observations": 1915,
+    "historical_start": "2017-04-13 10:00:00",
+    "historical_end": "2017-07-02 04:00:00",
+    "forecast": {
+        "forecast_timestamp": "2017-07-02 05:00:00",
+        "predicted_traffic_volume": 1848.45,
+        "confidence_interval_95": {
+            "lower": 1047.43,
+            "upper": 2649.47
+        },
+        "model_converged": true
+    },
+    "evaluation": {
+        "method": "walk_forward_validation",
+        "test_observations": 383,
+        "sarima_mae": 282.02,
+        "sarima_rmse": 393.24,
+        "baseline_mae": 522.14,
+        "baseline_rmse": 934.84,
+        "note": "Metrics are from the earlier chronological holdout experiment."
+    },
+    "disclaimer": "Historical dataset forecast; not a live Indian road traffic prediction."
+}
