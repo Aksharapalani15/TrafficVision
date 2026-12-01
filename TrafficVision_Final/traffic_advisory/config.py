@@ -26,7 +26,7 @@ def get_api_key():
 
 
 def get_model():
-    return os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    return os.getenv("GEMINI_MODEL", "gemini-3.5-flash").strip()
 
 
 def get_timeout():

@@ -196,7 +196,7 @@ def forecast_next_interval(intervals: List[Dict], window: int = 3, min_intervals
         f"observed averages ({', '.join(f'{v:.2f}' for v in recent_values)} vehicles/frame). "
         f"The estimated next-interval volume ({estimated:.2f} avg vehicles/frame, {est_condition}) "
         f"is {trend_word} the latest observed interval ({last_val:.2f}). "
-        "This is a statistical smoothing estimate from the video timeline, not a guaranteed prediction."
+        "This is a statistical smoothing estimate from the video timeline."
     )
 
     return {

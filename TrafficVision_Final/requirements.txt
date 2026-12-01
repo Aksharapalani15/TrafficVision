@@ -9,8 +9,9 @@ ultralytics>=8.3.0
 opencv-python>=4.8.0
 numpy>=1.23.0
 
-# Traffic advisory (Member 5)
+# Traffic advisory (Member 5) & Gemini AI Chatbot
 python-dotenv>=1.0.0
+google-genai>=1.0.0
 
 # Testing
 pytest>=7.0.0

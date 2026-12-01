@@ -391,31 +391,73 @@ def build_timeline_chart(intervals: List[Dict], selected_keys: List[str]) -> alt
 
 
 def build_interval_heatmap(intervals: List[Dict]) -> alt.Chart:
-    """Colourful interval-by-interval congestion strip heatmap."""
+    """Colourful interval-by-interval congestion strip heatmap (Green/Yellow/Orange)."""
     df = pd.DataFrame(intervals)
-    zone_domain = ["LOW", "MODERATE", "HIGH", "VERY HIGH"]
-    zone_colors = ["#2ECC71", "#F4C430", "#FF7A45", "#E63946"]
+    cond_domain = ["LOW", "MODERATE", "HIGH"]
+    cond_colors = ["#2ECC71", "#F4C430", "#FF7A45"]
 
     return (
         alt.Chart(df)
         .mark_rect(cornerRadius=8, stroke="#FFFDF7", strokeWidth=2)
         .encode(
-            x=alt.X("label:N", sort=alt.SortField("interval_index"), title="Video Time Interval", axis=alt.Axis(labelAngle=-20)),
+            x=alt.X("label:N", sort=alt.SortField("interval_index"), title="Observation Interval", axis=alt.Axis(labelAngle=-20)),
             color=alt.Color(
-                "zone:N",
-                scale=alt.Scale(domain=zone_domain, range=zone_colors),
-                legend=alt.Legend(title="Zone Intensity", orient="bottom"),
+                "condition:N",
+                scale=alt.Scale(domain=cond_domain, range=cond_colors),
+                legend=alt.Legend(title="Traffic Condition", orient="bottom"),
             ),
             tooltip=[
                 alt.Tooltip("label:N", title="Interval"),
-                alt.Tooltip("avg_vehicles:Q", title="Avg Vehicles/Frame", format=".2f"),
-                alt.Tooltip("peak_vehicles:Q", title="Peak Vehicles"),
-                alt.Tooltip("zone:N", title="Zone"),
+                alt.Tooltip("avg_vehicles:Q", title="Avg Detections/Frame", format=".2f"),
+                alt.Tooltip("peak_vehicles:Q", title="Peak Detections"),
+                alt.Tooltip("condition:N", title="Condition"),
             ],
         )
-        .properties(height=115, title="Observed Congestion Intensity Across Video Intervals")
+        .properties(height=115, title="Observed Congestion Intensity Across Intervals")
         .configure_view(strokeWidth=0)
         .configure_title(fontSize=14, color="#2D2121", anchor="start")
+    )
+
+
+def build_live_trend_chart(intervals: List[Dict]) -> alt.Chart:
+    """Live-updating trend chart for camera observation intervals."""
+    df = pd.DataFrame(intervals)
+    cond_domain = ["LOW", "MODERATE", "HIGH"]
+    cond_colors = ["#2ECC71", "#F4C430", "#FF7A45"]
+
+    line = (
+        alt.Chart(df)
+        .mark_line(color="#FF6B6B", strokeWidth=3)
+        .encode(
+            x=alt.X("label:N", sort=alt.SortField("interval_index"), title="Observation Interval", axis=alt.Axis(labelAngle=-20)),
+            y=alt.Y("avg_vehicles:Q", title="Avg Detections / Frame"),
+        )
+    )
+    pts = (
+        alt.Chart(df)
+        .mark_circle(size=95, stroke="#FFFFFF", strokeWidth=1.5)
+        .encode(
+            x=alt.X("label:N", sort=alt.SortField("interval_index")),
+            y="avg_vehicles:Q",
+            color=alt.Color(
+                "condition:N",
+                scale=alt.Scale(domain=cond_domain, range=cond_colors),
+                legend=alt.Legend(title="Condition", orient="bottom"),
+            ),
+            tooltip=[
+                alt.Tooltip("label:N", title="Interval"),
+                alt.Tooltip("avg_vehicles:Q", title="Avg Detections/Frame", format=".2f"),
+                alt.Tooltip("peak_vehicles:Q", title="Peak Detections"),
+                alt.Tooltip("condition:N", title="Condition"),
+            ],
+        )
+    )
+    return (
+        (line + pts)
+        .properties(height=250, title="Live Traffic Intensity Trend")
+        .configure_view(strokeWidth=0)
+        .configure_axis(gridColor="#F0E4D4", labelColor="#4A3B3B", titleColor="#4A3B3B")
+        .configure_title(fontSize=15, color="#2D2121", anchor="start")
     )
 
 

@@ -10,6 +10,11 @@ from typing import Callable, Optional
 
 import cv2
 
+from congestion_map.zones import (
+    compute_frame_zone_counts,
+    compute_transition_history,
+    summarize_zone_stats,
+)
 from traffic_advisory import generate_advisory
 from traffic_analysis import analyze_traffic
 from vehicle_counting import VehicleTracker, draw_tracked_vehicles
@@ -167,6 +172,7 @@ def process_traffic_video(
                     "timestamp": timestamp,
                     "detections": len(detections),
                     "unique_cumulative": tracker.total_unique_vehicles,
+                    "zones": compute_frame_zone_counts(detections, info["width"], info["height"]),
                     **per_class_frame,
                 }
             )
@@ -218,6 +224,26 @@ def process_traffic_video(
     tracking_summary["video_info"] = info
 
     analysis = analyze_traffic(tracking_summary, frame_timeline=frame_timeline)
+    analysis["zone_stats"] = summarize_zone_stats(frame_timeline)
+    intervals = analysis.get("intervals", [])
+    analysis["transitions"] = compute_transition_history(intervals)
+
+    interval_zone_stats = {}
+    for item in intervals:
+        idx = item["interval_index"]
+        if item["label"].startswith("Frames "):
+            parts = item["label"].replace("Frames ", "").split("–")
+            f_start, f_end = int(parts[0]), int(parts[1])
+            bucket = [f for f in frame_timeline if f_start <= f["frame_id"] <= f_end]
+        else:
+            s_sec, e_sec = item["start_sec"], item["end_sec"]
+            bucket = [
+                f for f in frame_timeline
+                if (s_sec <= f["timestamp"] < e_sec)
+                or (idx == len(intervals) and f["timestamp"] == e_sec)
+            ]
+        interval_zone_stats[idx] = summarize_zone_stats(bucket) if bucket else analysis["zone_stats"]
+    analysis["interval_zone_stats"] = interval_zone_stats
 
     advisory_input = {
         "cars": analysis["category_counts"]["cars"],
@@ -229,6 +255,7 @@ def process_traffic_video(
     advisory_report = generate_advisory(advisory_input, use_llm=use_llm)
 
     return {
+        "source_mode": "recorded",
         "output_video_path": str(output_video_path),
         "video_info": info,
         "frames_processed": frame_id,
